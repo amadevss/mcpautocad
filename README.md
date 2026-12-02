@@ -248,6 +248,7 @@ mcpautocad.spec       receta de PyInstaller: mcpautocad.exe (consola, para Claud
 construir.ps1         construye el .exe, el instalador, el .zip y el .mcpb en Windows
 instalador/           instalador de Inno Setup e iconos
 docs/                 plan del proyecto, notas de los Releases e imágenes
+web/                  landing pública (Next.js), se despliega en Vercel
 ```
 
 </details>
@@ -315,6 +316,16 @@ node scripts/ilustraciones/capturas_panel.js python
 El primero genera el banner, el diagrama, la gráfica de tokens (con las cifras del catálogo real) y los botones;
 el segundo dibuja la planta de ejemplo con el servidor; el tercero abre el panel de verdad y saca las capturas y el
 GIF (necesita Node.js con Playwright y ffmpeg).
+
+### Web del proyecto
+
+La landing está en [`web/`](web/README.md) (Next.js 16 + Tailwind 4): SEO, Open Graph, favicon y PWA incluidos. Para
+desplegarla en Vercel, importa el repositorio y elige **Root Directory = `web`**; el `.vercelignore` deja fuera el
+resto del proyecto.
+
+```bash
+cd web && npm install && npm run dev
+```
 
 ### Construir y publicar
 
