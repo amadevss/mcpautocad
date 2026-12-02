@@ -3,6 +3,20 @@
 Todas las versiones de MCP AutoCAD, de la más nueva a la más antigua. Las descargas están en
 [Releases](https://github.com/amadevss/mcpautocad/releases).
 
+## [Sin publicar]
+
+### Nuevo
+- **Web del proyecto** (carpeta `web/`, lista para Vercel): qué hace, cómo funciona, la app, modos y tokens, cómo
+  instalarlo, seguridad y preguntas frecuentes, con SEO, Open Graph, favicon e instalación como app (PWA).
+
+### Mejorado
+- **La app se adapta a cualquier tamaño de ventana**: la ventana se abre a la medida de tu pantalla (ya no se sale
+  en portátiles pequeños o con la escala al 125 %), centrada.
+- La barra inferior ya no tapa el final de cada pestaña y la primera tarjeta ya no queda pegada a la cabecera.
+- Con la ventana estrecha, los indicadores caben en una fila, las pestañas se reparten el ancho y **Guardar** queda
+  siempre a la vista junto al contador de tokens.
+- Pestañas con iconos, botones y tarjetas más cuidados, y mejor lectura en modo oscuro.
+
 ## [0.2.0] - 2026-11-25
 
 ### Nuevo

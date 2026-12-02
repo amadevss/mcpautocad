@@ -51,3 +51,24 @@ def test_el_panel_se_cierra_si_nadie_lo_usa():
     hilo.join(timeout=5)
     assert not hilo.is_alive()
     servidor.server_close()
+
+
+def test_la_ventana_cabe_en_un_portatil_pequeno():
+    # 1366 × 768 con escala al 125 %: unos 1093 × 584 lógicos sin la barra de tareas.
+    ancho, alto, x, y = ventana.geometria((0, 0, 1093, 584))
+    assert ancho <= 1093 and alto <= 584
+    assert alto >= ventana.ALTO_MIN and x >= 0 and y >= 0
+
+
+def test_en_pantalla_grande_usa_el_tamano_preferido_y_centrada():
+    ancho, alto, x, y = ventana.geometria((0, 0, 2560, 1400))
+    assert (ancho, alto) == (ventana.ANCHO, ventana.ALTO)
+    assert x == (2560 - ancho) // 2 and y == (1400 - alto) // 2
+
+
+def test_comando_incluye_tamano_y_posicion(tmp_path):
+    args = ventana.comando(tmp_path / "msedge.exe", "http://localhost:8765/", area=(0, 0, 1280, 680))
+    tam = next(a for a in args if a.startswith("--window-size="))
+    ancho, alto = map(int, tam.split("=")[1].split(","))
+    assert ancho <= 1280 and alto <= 680
+    assert any(a.startswith("--window-position=") for a in args)
