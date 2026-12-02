@@ -1,0 +1,8 @@
+# Vercel solo necesita la landing (carpeta web/). En el proyecto de Vercel pon
+# «Root Directory» = web. Este archivo evita subir el programa de Windows, las
+# pruebas y el instalador cuando se despliega desde la raíz con la CLI (`vercel`).
+/*
+!/web
+/web/node_modules
+/web/.next
+/web/.vercel

@@ -18,7 +18,45 @@ from pathlib import Path
 
 from . import configuracion
 
+#: Tamaño preferido de la ventana y el mínimo con el que el panel sigue siendo cómodo.
 ANCHO, ALTO = 1040, 900
+ANCHO_MIN, ALTO_MIN = 420, 560
+#: Parte del área de trabajo (pantalla sin la barra de tareas) que puede ocupar la ventana.
+MARGEN = 0.92
+
+
+def area_de_trabajo() -> tuple[int, int, int, int] | None:
+    """Área útil de la pantalla principal (x, y, ancho, alto), sin la barra de tareas.
+
+    Este proceso no declara soporte de DPI, así que Windows devuelve píxeles
+    lógicos, los mismos que usa ``--window-size``: con la escala al 125 % un
+    portátil de 1366 × 768 da unos 1093 × 584. Fuera de Windows devuelve None.
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        rect = wintypes.RECT()
+        if not ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0):  # SPI_GETWORKAREA
+            return None
+        return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
+def geometria(area: tuple[int, int, int, int] | None = None) -> tuple[int, int, int | None, int | None]:
+    """Tamaño y posición de la ventana: (ancho, alto, x, y), centrada y sin salirse de la pantalla.
+
+    Sin área conocida devuelve el tamaño preferido y deja que el navegador la coloque (x, y = None).
+    """
+    if area is None:
+        return ANCHO, ALTO, None, None
+    x, y, ancho_area, alto_area = area
+    ancho = max(min(ANCHO, int(ancho_area * MARGEN)), min(ANCHO_MIN, ancho_area))
+    alto = max(min(ALTO, int(alto_area * MARGEN)), min(ALTO_MIN, alto_area))
+    return ancho, alto, x + (ancho_area - ancho) // 2, y + (alto_area - alto) // 2
 
 
 def candidatos() -> list[Path]:
@@ -43,8 +81,10 @@ def perfil() -> Path:
     return configuracion.carpeta_config() / "ventana"
 
 
-def comando(navegador: Path, url: str) -> list[str]:
-    return [str(navegador), f"--app={url}", f"--user-data-dir={perfil()}", f"--window-size={ANCHO},{ALTO}",
+def comando(navegador: Path, url: str, area: tuple[int, int, int, int] | None = None) -> list[str]:
+    ancho, alto, x, y = geometria(area if area is not None else area_de_trabajo())
+    posicion = [] if x is None else [f"--window-position={x},{y}"]
+    return [str(navegador), f"--app={url}", f"--user-data-dir={perfil()}", f"--window-size={ancho},{alto}", *posicion,
             "--no-first-run", "--no-default-browser-check", "--disable-sync",
             # Sin la oferta de traducir la página (el panel ya está en español).
             "--lang=es-ES", "--disable-features=Translate,msTranslate"]
